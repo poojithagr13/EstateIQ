@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Maintenance</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f2eb;
+            color: #292b35;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #25283e;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+        }
+
+        .back {
+            text-decoration: none;
+            background: #25283e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+        }
+
+        .card p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .card h2 {
+            margin-top: 12px;
+            font-size: 27px;
+            color: #292d48;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+        }
+
+        h3 {
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        button {
+            border: none;
+            background: #292d48;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #444b70;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            color: #777;
+            background: #faf9f6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .open {
+            color: #a56b00;
+            background: #fff0d5;
+        }
+
+        .progress {
+            color: #2357a6;
+            background: #e2edff;
+        }
+
+        .completed {
+            color: #18834b;
+            background: #e0f5e8;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #e5f5e9;
+            color: #216b3b;
+        }
+
+        .update-form {
+            display: flex;
+            gap: 7px;
+            min-width: 190px;
+        }
+
+        .update-form select {
+            min-width: 110px;
+            padding: 8px;
+        }
+
+        .update-form button {
+            padding: 8px 10px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 30px;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Maintenance Management</h1>
+            <p class="subtitle">
+                Track property repairs and maintenance requests
+            </p>
+        </div>
+
+        <a href="{{ url_for('dashboard.index') }}" class="back">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="messages">
+                {% for category, message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="summary">
+
+        <div class="card">
+            <p>Total Requests</p>
+            <h2>{{ summary.total }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Open Requests</p>
+            <h2>{{ summary.open }}</h2>
+        </div>
+
+        <div class="card">
+            <p>In Progress</p>
+            <h2>{{ summary.in_progress }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Completed</p>
+            <h2>{{ summary.completed }}</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Submit Maintenance Request</h3>
+
+        <form method="POST" action="{{ url_for('maintenance.index') }}">
+
+            <div class="form-grid">
+
+                {% if role != 'tenant' %}
+                <div>
+                    <label>Select Apartment</label>
+
+                    <select name="apartment_id" required>
+                        <option value="">Choose apartment</option>
+
+                        {% for apartment in apartments %}
+                        <option value="{{ apartment.apartment_id }}">
+                            {{ apartment.building_name }} - Unit {{ apartment.unit_number }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label>Category</label>
+
+                    <select name="category" required>
+                        <option value="">Select category</option>
+                        <option value="Plumbing">Plumbing</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Air Conditioning">Air Conditioning</option>
+                        <option value="General Repair">General Repair</option>
+                        <option value="Cleaning">Cleaning</option>
+                        <option value="Painting">Painting</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Priority</label>
+
+                    <select name="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+                <div class="full">
+                    <label>Description</label>
+
+                    <textarea
+                        name="description"
+                        placeholder="Describe the maintenance issue..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="full">
+                    <button type="submit">
+                        Submit Request
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Maintenance Request History</h3>
+
+        {% if requests %}
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Building</th>
+                        <th>Unit</th>
+                        <th>Reported By</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in requests %}
+
+                    <tr>
+                        <td>{{ item.request_id }}</td>
+                        <td>{{ item.building_name }}</td>
+                        <td>{{ item.unit_number }}</td>
+                        <td>{{ item.reporter_name or 'N/A' }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.priority }}</td>
+
+                        <td>
+                            {% if item.status == 'Open' %}
+                                <span class="status open">Open</span>
+                            {% elif item.status == 'In Progress' %}
+                                <span class="status progress">In Progress</span>
+                            {% else %}
+                                <span class="status completed">Completed</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if role in ['admin', 'property_manager', 'property_holder'] and item.status != 'Completed' %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('maintenance.index') }}"
+                                class="update-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="update"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="request_id"
+                                    value="{{ item.request_id }}"
+                                >
+
+                                <select name="status">
+                                    <option value="Open"
+                                        {% if item.status == 'Open' %}selected{% endif %}>
+                                        Open
+                                    </option>
+
+                                    <option value="In Progress"
+                                        {% if item.status == 'In Progress' %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+
+                                    <option value="Completed">
+                                        Completed
+                                    </option>
+                                </select>
+
+                                <button type="submit">Save</button>
+
+                            </form>
+
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="empty">
+                No maintenance requests available.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

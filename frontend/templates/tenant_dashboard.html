@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateIQ | Tenant Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f7f4ee;
+    color:#25231f;
+}
+
+.main{max-width:1350px;margin:auto;padding:28px 35px}
+
+.top{
+    display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;gap:15px
+}
+
+.brand{font-size:29px;font-weight:800}
+.brand span{color:#b9975b}
+
+.nav{display:flex;gap:12px;flex-wrap:wrap}
+
+.nav a{
+    text-decoration:none;padding:11px 17px;
+    border:1px solid #e9e2d6;border-radius:8px;
+    color:#25231f
+}
+
+.hero{
+    margin-top:30px;padding:45px;
+    border-radius:17px;color:white;
+    background:linear-gradient(110deg,#25231f,#66553b);
+}
+
+.hero small{color:#e4c991;letter-spacing:3px;font-weight:700}
+.hero h1{font-size:36px;margin:14px 0}
+.hero p{color:#eee9df;line-height:1.7}
+
+.heading{margin:38px 0 18px}
+.heading h2{font-size:24px;margin-bottom:7px}
+.heading p{color:#77736b;font-size:14px}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:17px
+}
+
+.card,.panel{
+    background:white;border:1px solid #e9e2d6;
+    border-radius:13px;padding:23px
+}
+
+.card small{color:#77736b}
+.card h2{font-size:27px;margin-top:12px;color:#a18148}
+.card p{font-size:13px;color:#77736b;margin-top:7px}
+
+.panel{margin-top:22px;overflow:hidden}
+.panel h2{font-size:21px;margin-bottom:17px}
+
+.details{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px
+}
+
+.detail{
+    padding:15px;background:#faf8f4;
+    border-radius:9px
+}
+
+.detail small{display:block;color:#77736b;margin-bottom:7px}
+.detail strong{font-size:16px}
+
+.table-wrap{overflow-x:auto}
+
+table{width:100%;border-collapse:collapse;min-width:650px}
+
+th,td{
+    padding:14px 12px;text-align:left;
+    border-bottom:1px solid #eee9df;
+    font-size:13px
+}
+
+th{background:#f8f5ef;color:#74603d}
+.status{
+    display:inline-block;padding:6px 10px;
+    border-radius:20px;background:#f2eee5;
+    font-weight:600;font-size:12px
+}
+
+.paid,.completed{background:#e4f3e8;color:#26713d}
+.overdue,.open{background:#fbe8e5;color:#a33b32}
+.in-progress{background:#fff2d8;color:#92671c}
+
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+
+.btn{
+    display:inline-block;text-decoration:none;
+    background:#25231f;color:white;
+    padding:12px 18px;border-radius:8px;
+    font-size:13px
+}
+
+.btn.gold{background:#a18148}
+
+.empty{padding:18px;color:#77736b;text-align:center}
+
+.footer{
+    margin-top:40px;padding:20px;
+    text-align:center;color:#77736b;
+    border-top:1px solid #e9e2d6;font-size:12px
+}
+
+@media(max-width:600px){
+    .main{padding:18px}
+    .hero{padding:28px}
+    .hero h1{font-size:27px}
+}
+</style>
+</head>
+
+<body>
+<main class="main">
+
+<header class="top">
+    <div class="brand">Estate<span>IQ.</span></div>
+    <nav class="nav">
+        <a href="{{ url_for('auth.manage_roles') }}">Switch Role</a>
+        <a href="{{ url_for('payments.index') }}">Payments</a>
+        <a href="{{ url_for('maintenance.index') }}">Maintenance</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <small>TENANT PORTAL</small>
+    <h1>Welcome, {{ name }}!</h1>
+    <p>Your personal rental dashboard. View your apartment,
+       lease, payments and maintenance information in one place.</p>
+</section>
+
+<div class="heading">
+    <h2>Your Rental Overview</h2>
+    <p>Your actual account and rental records.</p>
+</div>
+
+<section class="cards">
+    <article class="card">
+        <small>Monthly Rent</small>
+        <h2>
+        {% if lease %}
+            ₹{{ "{:,.0f}".format(lease.monthly_rent) }}
+        {% else %}
+            ₹0
+        {% endif %}
+        </h2>
+        <p>Current monthly rental amount</p>
+    </article>
+
+    <article class="card">
+        <small>Apartment</small>
+        <h2>{{ lease.unit_number if lease else "—" }}</h2>
+        <p>{{ lease.building_name if lease else "No apartment assigned" }}</p>
+    </article>
+
+    <article class="card">
+        <small>Lease Status</small>
+        <h2>{{ lease.status|title if lease else "No Lease" }}</h2>
+        <p>Current rental agreement</p>
+    </article>
+
+    <article class="card">
+        <small>Payments Recorded</small>
+        <h2>{{ payment_summary.total }}</h2>
+        <p>{{ payment_summary.paid }} paid · {{ payment_summary.pending }} pending</p>
+    </article>
+
+    <article class="card">
+        <small>Maintenance Requests</small>
+        <h2>{{ maintenance_summary.total }}</h2>
+        <p>{{ maintenance_summary.open }} open · {{ maintenance_summary.completed }} completed</p>
+    </article>
+</section>
+
+<section class="panel">
+    <h2>My Apartment & Lease Details</h2>
+
+    {% if lease %}
+    <div class="details">
+        <div class="detail">
+            <small>Property</small>
+            <strong>{{ lease.building_name }}</strong>
+        </div>
+        <div class="detail">
+            <small>Apartment Number</small>
+            <strong>{{ lease.unit_number }}</strong>
+        </div>
+        <div class="detail">
+            <small>Location</small>
+            <strong>{{ lease.city }}, {{ lease.state }}</strong>
+        </div>
+        <div class="detail">
+            <small>Property Type</small>
+            <strong>{{ lease.property_type }}</strong>
+        </div>
+        <div class="detail">
+            <small>Bedrooms</small>
+            <strong>{{ lease.bedrooms }}</strong>
+        </div>
+        <div class="detail">
+            <small>Bathrooms</small>
+            <strong>{{ lease.bathrooms }}</strong>
+        </div>
+        <div class="detail">
+            <small>Area</small>
+            <strong>{{ lease.area_sqft }} sq.ft.</strong>
+        </div>
+        <div class="detail">
+            <small>Furnishing</small>
+            <strong>{{ lease.furnishing }}</strong>
+        </div>
+        <div class="detail">
+            <small>Monthly Rent</small>
+            <strong>₹{{ "{:,.0f}".format(lease.monthly_rent) }}</strong>
+        </div>
+        <div class="detail">
+            <small>Security Deposit</small>
+            <strong>₹{{ "{:,.0f}".format(lease.security_deposit or 0) }}</strong>
+        </div>
+        <div class="detail">
+            <small>Lease Start</small>
+            <strong>{{ lease.start_date }}</strong>
+        </div>
+        <div class="detail">
+            <small>Lease End</small>
+            <strong>{{ lease.end_date or "Not specified" }}</strong>
+        </div>
+        <div class="detail">
+            <small>Lease Status</small>
+            <strong>{{ lease.status|title }}</strong>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a class="btn" href="{{ url_for('dashboard.tenant_details', section='rental') }}">Rental Details</a>
+        <a class="btn gold" href="{{ url_for('dashboard.tenant_details', section='lease') }}">Lease Agreement</a>
+        <a class="btn" href="{{ url_for('dashboard.tenant_details', section='property') }}">Property Details</a>
+    </div>
+
+    {% else %}
+    <p class="empty">No lease is currently assigned to this account.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>My Payment History</h2>
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Billing Month</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Payment Date</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Reference</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for payment in payments %}
+            <tr>
+                <td>{{ payment.billing_month }}</td>
+                <td>₹{{ "{:,.0f}".format(payment.amount) }}</td>
+                <td>{{ payment.due_date }}</td>
+                <td>{{ payment.payment_date or "—" }}</td>
+                <td>{{ payment.payment_method or "—" }}</td>
+                <td>
+                    <span class="status {{ payment.status|lower }}">
+                        {{ payment.status }}
+                    </span>
+                </td>
+                <td>{{ payment.reference_code or "—" }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="empty">No payment records available.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <div class="actions">
+        <a class="btn gold" href="{{ url_for('payments.index') }}">Open Payment Management</a>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>My Maintenance Requests</h2>
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>Property</th>
+                <th>Apartment</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in maintenance %}
+            <tr>
+                <td>#{{ item.request_id }}</td>
+                <td>{{ item.building_name }}</td>
+                <td>{{ item.unit_number }}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.priority }}</td>
+                <td>
+                    <span class="status {{ item.status|lower|replace(' ', '-') }}">
+                        {{ item.status }}
+                    </span>
+                </td>
+                <td>{{ item.created_at }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8" class="empty">No maintenance requests available.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <div class="actions">
+        <a class="btn gold" href="{{ url_for('maintenance.index') }}">Open Maintenance Management</a>
+    </div>
+</section>
+
+<footer class="footer">
+    EstateIQ | Intelligent Property Management & Machine Learning System
+</footer>
+
+</main>
+</body>
+</html>

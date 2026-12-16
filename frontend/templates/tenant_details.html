@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | My Details</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --ivory: #f7f4ed;
+            --white: #ffffff;
+            --charcoal: #25251f;
+            --gold: #b4935a;
+            --muted: #77766f;
+            --line: #e8e1d5;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 20px;
+            background: var(--ivory);
+            color: var(--charcoal);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .brand {
+            color: var(--charcoal);
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand span { color: var(--gold); }
+
+        .back {
+            display: inline-block;
+            margin: 30px 0 20px;
+            color: #92713e;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back:hover { text-decoration: underline; }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 35px;
+            box-shadow: 0 15px 45px rgba(40,35,25,.05);
+        }
+
+        .eyebrow {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        .notice {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 17px;
+            margin-top: 30px;
+        }
+
+        .item {
+            padding: 21px;
+            background: #fffefa;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .item:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .item small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            margin-bottom: 11px;
+            text-transform: uppercase;
+        }
+
+        .item strong {
+            display: block;
+            color: var(--charcoal);
+            font-size: 15px;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            margin-top: 25px;
+            padding: 27px;
+            background: #fffefa;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--gold);
+            border-radius: 9px;
+        }
+
+        .empty-state h2 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 22px 14px; }
+
+            .panel { padding: 23px 18px; }
+
+            h1 { font-size: 25px; }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">Estate<span>IQ</span></div>
+
+    <a class="back" href="{{ url_for('dashboard.index') }}">
+        ← Back to Dashboard
+    </a>
+
+    <div class="panel">
+
+        <p class="eyebrow">YOUR PROPERTY PROFILE</p>
+
+        {% if section == 'rental' %}
+            <h1>My Rental</h1>
+            <p class="notice">
+                Your apartment and rental information.
+            </p>
+
+        {% elif section == 'lease' %}
+            <h1>Lease Information</h1>
+            <p class="notice">
+                Your rental agreement details.
+            </p>
+
+        {% else %}
+            <h1>Property Details</h1>
+            <p class="notice">
+                Information about your residential property.
+            </p>
+        {% endif %}
+
+        {% if details %}
+
+            <div class="details">
+
+                {% if section == 'rental' %}
+
+                    <div class="item">
+                        <small>Apartment Number</small>
+                        <strong>{{ details.unit_number }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Monthly Rent</small>
+                        <strong>₹{{ "{:,.2f}".format(details.monthly_rent) }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Apartment Status</small>
+                        <strong>{{ details.apartment_status|title }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Bedrooms</small>
+                        <strong>{{ details.bedrooms }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Bathrooms</small>
+                        <strong>{{ details.bathrooms }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Area</small>
+                        <strong>{{ details.area_sqft }} sq. ft.</strong>
+                    </div>
+
+                {% elif section == 'lease' %}
+
+                    <div class="item">
+                        <small>Lease Start Date</small>
+                        <strong>{{ details.start_date }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Lease End Date</small>
+                        <strong>{{ details.end_date or 'Not specified' }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Monthly Rent</small>
+                        <strong>₹{{ "{:,.2f}".format(details.monthly_rent) }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Security Deposit</small>
+                        <strong>₹{{ "{:,.2f}".format(details.security_deposit) }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Lease Status</small>
+                        <strong>{{ details.lease_status|title }}</strong>
+                    </div>
+
+                {% else %}
+
+                    <div class="item">
+                        <small>Building Name</small>
+                        <strong>{{ details.building_name }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Apartment Number</small>
+                        <strong>{{ details.unit_number }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Property Type</small>
+                        <strong>{{ details.property_type }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Address</small>
+                        <strong>{{ details.address }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>City</small>
+                        <strong>{{ details.city }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>State</small>
+                        <strong>{{ details.state }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Pincode</small>
+                        <strong>{{ details.pincode }}</strong>
+                    </div>
+
+                    <div class="item">
+                        <small>Floor</small>
+                        <strong>{{ details.floor_number }}</strong>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>No rental information yet</h2>
+                <p class="notice">
+                    Your account does not have a lease registered yet.
+                    Please contact your property manager or property holder
+                    to get your rental details added.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

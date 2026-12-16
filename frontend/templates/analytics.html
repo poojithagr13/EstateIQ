@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | ML Analytics</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        :root {
+            --ivory: #f7f4ed;
+            --white: #ffffff;
+            --charcoal: #25251f;
+            --gold: #b4935a;
+            --muted: #77766f;
+            --line: #e8e1d5;
+        }
+
+        body {
+            background: var(--ivory);
+            color: var(--charcoal);
+            font-family: Arial, sans-serif;
+        }
+
+        .analytics-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px 24px 60px;
+        }
+
+        .analytics-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 12px 0 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .analytics-topbar h2 {
+            font-size: 27px;
+            color: var(--charcoal);
+        }
+
+        .analytics-topbar h2 span {
+            color: var(--gold);
+        }
+
+        .analytics-topbar a {
+            color: var(--charcoal);
+            text-decoration: none;
+            padding: 11px 18px;
+            border: 1px solid var(--gold);
+            border-radius: 7px;
+            transition: .2s;
+        }
+
+        .analytics-topbar a:hover {
+            background: var(--charcoal);
+            color: white;
+            border-color: var(--charcoal);
+        }
+
+        .analytics-hero {
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 35px;
+            margin: 25px 0;
+            border-radius: 15px;
+            color: white;
+            background:
+                linear-gradient(90deg, rgba(20,20,18,.85), rgba(20,20,18,.12)),
+                url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85")
+                center 55% / cover;
+        }
+
+        .analytics-hero .eyebrow {
+            color: #e2c58f;
+            letter-spacing: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .analytics-hero h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin: 10px 0;
+            color: white;
+        }
+
+        .analytics-hero p {
+            color: #f0eee8;
+            line-height: 1.6;
+            max-width: 650px;
+        }
+
+        .analytics-section {
+            margin-top: 35px;
+            padding: 26px;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(40,35,25,.04);
+        }
+
+        .analytics-section h2 {
+            color: var(--charcoal);
+            margin-bottom: 10px;
+            font-size: 23px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .analytics-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: #fffefa;
+        }
+
+        .analytics-table th,
+        .analytics-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .analytics-table th {
+            color: #80643a;
+            background: #f3eee3;
+            font-size: 13px;
+        }
+
+        .analytics-table td {
+            color: #55544e;
+            font-size: 14px;
+        }
+
+        .analytics-table tr:hover td {
+            background: #faf7f0;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            padding: 20px;
+            background: #fffefa;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin-top: 20px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 16px;
+            color: var(--charcoal);
+            font-size: 17px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            background: #f3eee3;
+        }
+
+        .analytics-note {
+            margin-top: 30px;
+            padding: 22px;
+            border-radius: 12px;
+            background: #f0e9da;
+            color: #625b4e;
+            line-height: 1.8;
+            border: 1px solid #e5d8bd;
+        }
+
+        .analytics-note strong {
+            color: #80643a;
+        }
+
+        @media(max-width: 750px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .analytics-container {
+                padding: 18px 14px 40px;
+            }
+
+            .analytics-hero {
+                padding: 24px;
+                min-height: 230px;
+            }
+
+            .analytics-section {
+                padding: 18px;
+            }
+
+            .analytics-table {
+                font-size: 12px;
+            }
+
+            .analytics-table th,
+            .analytics-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="analytics-container">
+
+    <header class="analytics-topbar">
+        <h2>Estate<span>IQ</span></h2>
+
+        <a href="{{ url_for('dashboard.index') }}">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <section class="analytics-hero">
+        <p class="eyebrow">INTELLIGENCE & INSIGHTS</p>
+        <h1>Machine Learning Analytics</h1>
+        <p>
+            Explore rental and selling price model performance,
+            property price distributions, outliers and location-based insights.
+        </p>
+    </section>
+
+    <!-- RENTAL MODEL COMPARISON -->
+    <section class="analytics-section">
+
+        <h2>Rental Price Model Comparison</h2>
+        <p class="section-description">
+            Performance evaluation of the four rental price prediction algorithms.
+        </p>
+
+        <div class="analytics-table-wrapper">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>MAE (₹)</th>
+                        <th>RMSE (₹)</th>
+                        <th>R² Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for result in rental_results %}
+                    <tr>
+                        <td>{{ result['Algorithm'] }}</td>
+                        <td>{{ "{:,.2f}".format(result['MAE']) }}</td>
+                        <td>{{ "{:,.2f}".format(result['RMSE']) }}</td>
+                        <td>{{ "{:.4f}".format(result['R2 Score']) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- SELLING MODEL COMPARISON -->
+    <section class="analytics-section">
+
+        <h2>Selling Price Model Comparison</h2>
+        <p class="section-description">
+            Comparison of algorithms used to estimate property selling prices.
+        </p>
+
+        <div class="analytics-table-wrapper">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>MAE (₹)</th>
+                        <th>RMSE (₹)</th>
+                        <th>R² Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for result in selling_results %}
+                    <tr>
+                        <td>{{ result['Algorithm'] }}</td>
+                        <td>{{ "{:,.2f}".format(result['MAE']) }}</td>
+                        <td>{{ "{:,.2f}".format(result['RMSE']) }}</td>
+                        <td>{{ "{:.4f}".format(result['R2 Score']) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- EXPLORATORY DATA ANALYSIS -->
+    <section class="analytics-section">
+
+        <h2>Exploratory Data Analysis</h2>
+        <p class="section-description">
+            Visual insights into property price distributions, outliers and locations.
+        </p>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Rental Price Distribution</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/rental_price_distribution.png') }}"
+                    alt="Rental price distribution">
+            </div>
+
+            <div class="chart-card">
+                <h3>Selling Price Distribution</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/selling_price_distribution.png') }}"
+                    alt="Selling price distribution">
+            </div>
+
+            <div class="chart-card">
+                <h3>Rental Price Outliers</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/rental_price_outliers.png') }}"
+                    alt="Rental price outliers">
+            </div>
+
+            <div class="chart-card">
+                <h3>Selling Price Outliers</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/selling_price_outliers.png') }}"
+                    alt="Selling price outliers">
+            </div>
+
+            <div class="chart-card">
+                <h3>Rental Price by City</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/rent_by_city.png') }}"
+                    alt="Rental price by city">
+            </div>
+
+            <div class="chart-card">
+                <h3>Selling Price by Location</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/selling_price_by_location.png') }}"
+                    alt="Selling price by location">
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CLUSTERING ANALYSIS -->
+    <section class="analytics-section">
+
+        <h2>Unsupervised Learning - Clustering Analysis</h2>
+        <p class="section-description">
+            Property segmentation using K-Means and DBSCAN algorithms.
+        </p>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>K-Means Clustering</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/kmeans_clustering.png') }}"
+                    alt="K-Means Clustering Graph">
+            </div>
+
+            <div class="chart-card">
+                <h3>DBSCAN Clustering</h3>
+                <img
+                    src="{{ url_for('static', filename='images/analytics/dbscan_clustering.png') }}"
+                    alt="DBSCAN Clustering Graph">
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="analytics-note">
+        <strong>Important Note:</strong>
+        The displayed model evaluation results are based on the available
+        datasets and their test-set evaluation. Machine learning predictions
+        are estimates and should not be treated as guaranteed property market
+        prices. Model performance may vary across locations and property types.
+    </div>
+
+</div>
+
+</body>
+</html>

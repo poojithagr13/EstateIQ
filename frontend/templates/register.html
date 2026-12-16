@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Create Account</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --ivory: #f7f4ed;
+            --white: #ffffff;
+            --charcoal: #25251f;
+            --gold: #b4935a;
+            --muted: #77766f;
+            --line: #e8e1d5;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--ivory);
+            color: var(--charcoal);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .auth-container {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* IMAGE SIDE */
+
+        .auth-visual {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 42px;
+            color: white;
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(20,19,16,.35),
+                    rgba(20,19,16,.83)
+                ),
+                url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85")
+                center / cover no-repeat;
+        }
+
+        .auth-visual-brand {
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .auth-visual-brand span { color: #e2c58f; }
+
+        .auth-visual-content {
+            max-width: 520px;
+        }
+
+        .eyebrow {
+            color: #e2c58f;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 18px;
+        }
+
+        .auth-visual-content h2 {
+            color: white;
+            font-size: clamp(32px, 4vw, 47px);
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+
+        .auth-visual-content p {
+            color: #eee9df;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .auth-visual-footer {
+            color: #ded7c8;
+            font-size: 11px;
+            letter-spacing: .5px;
+        }
+
+        /* FORM SIDE */
+
+        .auth-form-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 25px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 32px;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            box-shadow: 0 15px 45px rgba(40,35,25,.06);
+        }
+
+        .brand {
+            font-size: 29px;
+            font-weight: 800;
+            color: var(--charcoal);
+        }
+
+        .brand span { color: var(--gold); }
+
+        .subtitle {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-top: 7px;
+        }
+
+        .auth-card h1 {
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 27px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .auth-card label {
+            display: block;
+            margin: 15px 0 7px;
+            color: var(--charcoal);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .auth-card input,
+        .auth-card select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: #fffefa;
+            color: var(--charcoal);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .auth-card input:focus,
+        .auth-card select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(180,147,90,.12);
+        }
+
+        .auth-card select {
+            cursor: pointer;
+        }
+
+        .auth-card form button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 23px;
+            border: none;
+            border-radius: 7px;
+            background: var(--charcoal);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .auth-card form button:hover {
+            background: var(--gold);
+        }
+
+        .footer-text {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            margin-top: 23px;
+        }
+
+        .footer-text a {
+            color: #92713e;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .footer-text a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 7px;
+            background: #e8f3e8;
+            color: #285b32;
+            font-size: 12px;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #f9e9e6;
+            color: #8a3328;
+        }
+
+        @media(max-width: 800px) {
+            .auth-container {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-visual {
+                min-height: 280px;
+                padding: 28px;
+            }
+
+            .auth-visual-content h2 {
+                font-size: 32px;
+            }
+
+            .auth-visual-footer {
+                margin-top: 25px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .auth-form-side {
+                padding: 22px 15px;
+            }
+
+            .auth-card {
+                padding: 24px 20px;
+            }
+
+            .auth-visual {
+                min-height: 260px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="auth-container">
+
+    <section class="auth-visual">
+
+        <div class="auth-visual-brand">
+            Estate<span>IQ</span>
+        </div>
+
+        <div class="auth-visual-content">
+            <p class="eyebrow">WELCOME TO ESTATEIQ</p>
+
+            <h2>Your property journey starts here.</h2>
+
+            <p>
+                Join an intelligent platform designed to make
+                property management simpler, smarter and more
+                efficient.
+            </p>
+        </div>
+
+        <div class="auth-visual-footer">
+            Intelligent Property Management &amp; Price Prediction
+        </div>
+
+    </section>
+
+    <section class="auth-form-side">
+
+        <div class="auth-card">
+
+            <div class="brand">
+                Estate<span>IQ</span>
+            </div>
+
+            <p class="subtitle">
+                INTELLIGENT PROPERTY MANAGEMENT
+            </p>
+
+            <h1>Create your account</h1>
+
+            <p class="muted">
+                Enter your details to get started.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <label for="full_name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="role">Choose Your Profile</label>
+
+                <select id="role" name="role" required>
+                    <option value="" disabled selected>
+                        Select your account type
+                    </option>
+
+                    <option value="tenant">Tenant</option>
+                    <option value="property_holder">Property Holder</option>
+                </select>
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    minlength="8"
+                    placeholder="Minimum 8 characters"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <p class="footer-text">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign In</a>
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

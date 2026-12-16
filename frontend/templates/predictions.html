@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | AI Price Prediction</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f7f3eb;
+            color: #302a23;
+        }
+
+        .prediction-container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #987746;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #6f542d;
+        }
+
+        .prediction-heading {
+            margin-bottom: 35px;
+        }
+
+        .prediction-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+            color: #302a23;
+        }
+
+        .prediction-heading p {
+            color: #82796d;
+            line-height: 1.7;
+        }
+
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            align-items: start;
+        }
+
+        .prediction-card {
+            background: #fffdf8;
+            border: 1px solid #e7dcc9;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 12px 35px rgba(83, 65, 39, 0.08);
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #f2e8d6;
+            color: #94713e;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            margin-bottom: 15px;
+        }
+
+        .prediction-card h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+            color: #332b22;
+        }
+
+        .card-description {
+            color: #81776b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .prediction-card label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #514638;
+        }
+
+        .prediction-card input,
+        .prediction-card select {
+            width: 100%;
+            padding: 12px 13px;
+            border-radius: 9px;
+            border: 1px solid #ded2bd;
+            background: #faf7f0;
+            color: #332b22;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .prediction-card input::placeholder {
+            color: #a69a88;
+        }
+
+        .prediction-card input:focus,
+        .prediction-card select:focus {
+            border-color: #b18a50;
+            box-shadow: 0 0 0 3px rgba(177, 138, 80, 0.13);
+            background: #ffffff;
+        }
+
+        .prediction-card select option {
+            background: #fffdf8;
+            color: #332b22;
+        }
+
+        .prediction-card button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(110deg, #a9844c, #d1b27c);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .prediction-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(143, 108, 57, 0.22);
+        }
+
+        .result {
+            margin-top: 22px;
+            padding: 22px;
+            border-radius: 13px;
+            border: 1px solid #dfcba9;
+            background: #f7f0e3;
+        }
+
+        .result-label {
+            color: #76664f;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .result-price {
+            font-size: 29px;
+            font-weight: bold;
+            color: #99713b;
+            overflow-wrap: anywhere;
+        }
+
+        .result-note {
+            margin-top: 10px;
+            color: #827665;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .flash-message {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            background: #fff0e9;
+            border: 1px solid #e8b8a6;
+            color: #9c4935;
+        }
+
+        .info-note {
+            margin-top: 28px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #eee6d8;
+            border: 1px solid #e0d3bd;
+            color: #756b5e;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .info-note strong {
+            color: #574735;
+        }
+
+        @media(max-width: 850px) {
+            .prediction-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .prediction-container {
+                padding: 14px;
+            }
+
+            .prediction-heading h1 {
+                font-size: 26px;
+            }
+
+            .prediction-card {
+                padding: 20px;
+            }
+
+            .result-price {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="prediction-container">
+
+    <a href="{{ url_for('dashboard.index') }}" class="back-link">
+        &#8592; Back to Dashboard
+    </a>
+
+    <div class="prediction-heading">
+        <h1>AI Property Price Prediction</h1>
+        <p>
+            Discover estimated property values using EstateIQ's
+            machine learning models. Enter property details below
+            to generate a price estimate.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="prediction-grid">
+
+        <!-- RENTAL PREDICTION -->
+
+        <div class="prediction-card">
+
+            <span class="card-tag">RENTAL ANALYSIS</span>
+
+            <h2>Monthly Rental Prediction</h2>
+
+            <p class="card-description">
+                Estimate the monthly rental value based on
+                apartment size, configuration and location.
+            </p>
+
+            <form action="{{ url_for('predictions.rent_prediction') }}"
+                  method="POST">
+
+                <div class="form-group">
+                    <label>Bedrooms (BHK)</label>
+                    <input type="number" name="BHK" min="1" step="1"
+                           placeholder="Example: 2" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Property Size (sqft)</label>
+                    <input type="number" name="Size" min="1" step="any"
+                           placeholder="Example: 1100" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Area Type</label>
+                    <select name="Area Type" required>
+                        <option value="">Select area type</option>
+                        <option value="Super Area">Super Area</option>
+                        <option value="Carpet Area">Carpet Area</option>
+                        <option value="Built Area">Built Area</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>City</label>
+                    <select name="City" required>
+                        <option value="">Select city</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Kolkata">Kolkata</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Furnishing Status</label>
+                    <select name="Furnishing Status" required>
+                        <option value="">Select furnishing</option>
+                        <option value="Unfurnished">Unfurnished</option>
+                        <option value="Semi-Furnished">Semi-Furnished</option>
+                        <option value="Furnished">Furnished</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Bathrooms</label>
+                    <input type="number" name="Bathroom" min="1" step="1"
+                           placeholder="Example: 2" required>
+                </div>
+
+                <button type="submit">Predict Monthly Rent</button>
+
+            </form>
+
+            {% if rent_result is defined and rent_result is not none %}
+                <div class="result">
+                    <div class="result-label">Estimated Monthly Rent</div>
+                    <div class="result-price">
+                        &#8377;{{ "{:,.2f}".format(rent_result) }}
+                    </div>
+                    <div class="result-note">
+                        This is an estimated monthly rental value,
+                        not a guaranteed market price.
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- SELLING PREDICTION -->
+
+        <div class="prediction-card">
+
+            <span class="card-tag">PROPERTY VALUATION</span>
+
+            <h2>Apartment Selling Prediction</h2>
+
+            <p class="card-description">
+                Estimate an apartment's selling value using
+                its physical features and property details.
+            </p>
+
+            <form action="{{ url_for('predictions.selling_prediction') }}"
+                  method="POST">
+
+                <div class="form-group">
+                    <label>Bedrooms</label>
+                    <input type="number" name="Bedrooms" min="1" step="1"
+                           placeholder="Example: 2" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Carpet Area (sqft)</label>
+                    <input type="number" name="Carpet_Area_Sqft"
+                           min="1" step="any" placeholder="Example: 1000"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Bathrooms</label>
+                    <input type="number" name="Bathroom" min="1" step="1"
+                           placeholder="Example: 2" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Balconies</label>
+                    <input type="number" name="Balcony" min="0" step="1"
+                           placeholder="Example: 1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="location"
+                           placeholder="Example: thane" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Furnishing</label>
+                    <select name="Furnishing" required>
+                        <option value="">Select furnishing</option>
+                        <option value="Unfurnished">Unfurnished</option>
+                        <option value="Semi-Furnished">Semi-Furnished</option>
+                        <option value="Furnished">Furnished</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Car Parking</label>
+                    <input type="text" name="Car Parking"
+                           placeholder="Example: 1 Open" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ownership</label>
+                    <input type="text" name="Ownership"
+                           placeholder="Example: Freehold" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Property Status</label>
+                    <input type="text" name="Status"
+                           placeholder="Example: Ready to Move" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Transaction Type</label>
+                    <input type="text" name="Transaction"
+                           placeholder="Example: Resale" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Facing</label>
+                    <input type="text" name="facing"
+                           placeholder="Example: East" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Overlooking</label>
+                    <input type="text" name="overlooking"
+                           placeholder="Example: Garden/Park" required>
+                </div>
+
+                <button type="submit">Predict Selling Price</button>
+
+            </form>
+
+            {% if selling_result is defined and selling_result is not none %}
+                <div class="result">
+                    <div class="result-label">Estimated Selling Price</div>
+                    <div class="result-price">
+                        &#8377;{{ "{:,.2f}".format(selling_result) }}
+                    </div>
+                    <div class="result-note">
+                        This is an estimated property valuation,
+                        not a guaranteed selling price.
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="info-note">
+        <strong>About EstateIQ predictions:</strong>
+        These estimates are generated using machine learning
+        models trained on historical property datasets.
+        Actual property values may differ depending on market
+        conditions, location, amenities and other factors.
+    </div>
+
+</div>
+
+</body>
+</html>

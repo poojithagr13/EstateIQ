@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buildings | EstateIQ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f3ee;
+            color: #252820;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .properties-page {
+            max-width: 1320px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+
+        .back-btn {
+            display: inline-block;
+            color: #8b7448;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 28px;
+        }
+
+        .back-btn:hover { color: #252820; }
+
+        .hero {
+            min-height: 290px;
+            border-radius: 20px;
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+            margin-bottom: 35px;
+            background:
+                linear-gradient(90deg, rgba(20,24,21,.88), rgba(20,24,21,.2)),
+                url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85') center/cover;
+            box-shadow: 0 15px 40px rgba(30,30,20,.12);
+        }
+
+        .hero small {
+            color: #e2c991;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 5vw, 52px);
+            font-weight: 500;
+            margin: 12px 0;
+        }
+
+        .hero p {
+            color: #e8e5dc;
+            max-width: 550px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 35px 0 20px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .section-heading span {
+            color: #92794c;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .building-form {
+            background: #fff;
+            border: 1px solid #e9e4d9;
+            border-radius: 17px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 28px rgba(40,35,20,.04);
+        }
+
+        .building-form h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin: 0 0 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            color: #55564d;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #e3dfd5;
+            border-radius: 9px;
+            background: #faf9f6;
+            color: #292b25;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #b99a61;
+            box-shadow: 0 0 0 3px rgba(185,154,97,.12);
+        }
+
+        .submit-btn {
+            margin-top: 25px;
+            padding: 14px 27px;
+            border: none;
+            border-radius: 8px;
+            background: #252b25;
+            color: #fff;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .submit-btn:hover {
+            background: #9b8050;
+            transform: translateY(-2px);
+        }
+
+        .building-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .building-card {
+            background: #fff;
+            border: 1px solid #e9e4d9;
+            border-radius: 15px;
+            padding: 25px;
+            transition: .25s;
+            box-shadow: 0 7px 25px rgba(40,35,20,.035);
+        }
+
+        .building-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(40,35,20,.09);
+            border-color: #c9b487;
+        }
+
+        .building-card .card-label {
+            color: #a1844e;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .building-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin: 12px 0 20px;
+            color: #282c25;
+        }
+
+        .building-card p {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 11px;
+            margin: 0 0 11px;
+            border-bottom: 1px solid #f0ede6;
+            color: #77776e;
+            font-size: 13px;
+        }
+
+        .building-card p strong {
+            color: #373a32;
+            font-weight: 600;
+        }
+
+        .building-card p:last-child {
+            border: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .flash-message {
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            background: #eee8d9;
+            border-left: 4px solid #ad9059;
+            color: #4d493e;
+        }
+
+        .empty-state {
+            padding: 55px 25px;
+            text-align: center;
+            background: #fff;
+            border: 1px dashed #c9bea8;
+            border-radius: 15px;
+        }
+
+        .empty-state h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+        }
+
+        .empty-state p {
+            color: #77776e;
+        }
+
+        .access-note {
+            color: #77776e;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        @media (max-width: 650px) {
+            .properties-page { padding: 22px 5%; }
+            .hero { padding: 27px; min-height: 250px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .building-form { padding: 22px; }
+            .section-heading { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+<main class="properties-page">
+
+    <a class="back-btn" href="{{ url_for('dashboard.index') }}">
+        ← Back to Dashboard
+    </a>
+
+    <header class="hero">
+        <small>ESTATEIQ / PROPERTY PORTFOLIO</small>
+        <h1>Building Management</h1>
+        <p>Every property tells a story. Organise, manage and monitor your real estate portfolio from one place.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if role in ['admin', 'property_manager'] %}
+    <section class="building-form">
+        <div class="section-heading">
+            <h2>Register a Building</h2>
+            <span>New Property</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('properties.index') }}">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Building Name *</label>
+                    <input type="text" name="building_name" placeholder="Enter building name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Property Type</label>
+                    <select name="property_type">
+                        <option value="">Select property type</option>
+                        <option value="Residential">Residential</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Mixed Use">Mixed Use</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Address *</label>
+                    <input type="text" name="address" placeholder="Street address" required>
+                </div>
+
+                <div class="form-group">
+                    <label>City *</label>
+                    <input type="text" name="city" placeholder="Enter city" required>
+                </div>
+
+                <div class="form-group">
+                    <label>State *</label>
+                    <input type="text" name="state" placeholder="Enter state" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Pincode</label>
+                    <input type="text" name="pincode" placeholder="Enter pincode">
+                </div>
+
+                <div class="form-group">
+                    <label>Total Floors *</label>
+                    <input type="number" name="total_floors" min="1" value="1" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                + Register Building
+            </button>
+        </form>
+    </section>
+    {% else %}
+    <section class="building-form">
+        <h2>Building Access</h2>
+        <p class="access-note">
+            Your current account role is {{ role }}. Only administrators and property managers can register buildings.
+        </p>
+    </section>
+    {% endif %}
+
+    <section class="building-list">
+        <div class="section-heading">
+            <h2>Registered Buildings</h2>
+            <span>Your Property Collection</span>
+        </div>
+
+        {% if buildings %}
+        <div class="building-grid">
+            {% for building in buildings %}
+            <article class="building-card">
+
+                <span class="card-label">EstateIQ Property</span>
+
+                <h3>{{ building['building_name'] }}</h3>
+
+                <p><strong>Property Type</strong> <span>{{ building['property_type'] or 'Not specified' }}</span></p>
+
+                <p><strong>Address</strong> <span>{{ building['address'] }}</span></p>
+
+                <p><strong>City</strong> <span>{{ building['city'] }}</span></p>
+
+                <p><strong>State</strong> <span>{{ building['state'] }}</span></p>
+
+                <p><strong>Pincode</strong> <span>{{ building['pincode'] or 'Not provided' }}</span></p>
+
+                <p><strong>Total Floors</strong> <span>{{ building['total_floors'] }}</span></p>
+
+                <p><strong>Apartments</strong> <span>{{ building['apartment_count'] }}</span></p>
+
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No Buildings Registered Yet</h3>
+            <p>Your property collection will appear here after a building is registered.</p>
+        </div>
+        {% endif %}
+    </section>
+
+</main>
+</body>
+</html>

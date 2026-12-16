@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | My Account</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --ivory: #f7f4ed;
+            --white: #ffffff;
+            --charcoal: #25251f;
+            --gold: #b4935a;
+            --muted: #77766f;
+            --line: #e8e1d5;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 18px;
+            min-height: 100vh;
+            background: var(--ivory);
+            color: var(--charcoal);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .brand {
+            color: var(--charcoal);
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .brand span { color: var(--gold); }
+
+        .hero {
+            margin-top: 25px;
+            padding: 30px;
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+            border-radius: 15px;
+            background:
+                linear-gradient(90deg, rgba(20,20,18,.83), rgba(20,20,18,.2)),
+                url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85")
+                center / cover;
+        }
+
+        .hero .eyebrow {
+            color: #e2c58f;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .hero h1 {
+            margin: 8px 0;
+            color: white;
+            font-size: 32px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #eee9df;
+        }
+
+        .panel {
+            margin-top: 22px;
+            padding: 30px;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(40,35,25,.045);
+        }
+
+        h2 {
+            color: var(--charcoal);
+            font-size: 21px;
+            margin-top: 28px;
+            margin-bottom: 12px;
+        }
+
+        h2:first-child { margin-top: 0; }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .role-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .role-item {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fffefa;
+            color: var(--charcoal);
+            font-weight: 600;
+        }
+
+        .active-role {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #eee6d6;
+            color: #80643a;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: #fffefa;
+            color: var(--charcoal);
+            font: inherit;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(180,147,90,.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--charcoal);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            background: var(--gold);
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #80643a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back:hover { text-decoration: underline; }
+
+        .message {
+            padding: 13px 15px;
+            margin-top: 12px;
+            border-radius: 8px;
+            background: #e8f3e8;
+            color: #285b32;
+            border: 1px solid #d1e6d1;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 20px 14px; }
+            .panel { padding: 21px; }
+            .hero { padding: 23px; }
+            .hero h1 { font-size: 26px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <div class="brand">Estate<span>IQ.</span></div>
+
+    <section class="hero">
+        <p class="eyebrow">PERSONAL ACCOUNT</p>
+        <h1>My Account &amp; Roles</h1>
+        <p>One account. Multiple possibilities.</p>
+    </section>
+
+    <section class="panel">
+
+        <p class="muted">
+            Welcome, {{ name }}. Manage the roles associated
+            with your EstateIQ account.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Your Assigned Roles</h2>
+
+        <p class="muted">
+            These are the roles currently connected to your account.
+        </p>
+
+        <div class="role-list">
+            {% for role in roles %}
+                <div class="role-item">
+
+                    {% if role == "tenant" %}
+                        🏠 Tenant
+                    {% elif role == "property_holder" %}
+                        🏢 Property Holder
+                    {% elif role == "property_manager" %}
+                        📋 Property Manager
+                    {% elif role == "admin" %}
+                        ⚙️ Administrator
+                    {% endif %}
+
+                    {% if role == current_role %}
+                        <div class="active-role">Currently active</div>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2>Add a Role</h2>
+
+        <p class="muted">
+            Add Tenant or Property Holder access to this same account.
+            Your existing account and information will remain unchanged.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.add_role') }}">
+
+            <label for="new_role">Choose a role to add</label>
+
+            <select name="role" id="new_role" required>
+                <option value="">Select a role</option>
+
+                {% if "tenant" not in roles %}
+                    <option value="tenant">Tenant</option>
+                {% endif %}
+
+                {% if "property_holder" not in roles %}
+                    <option value="property_holder">Property Holder</option>
+                {% endif %}
+            </select>
+
+            <button type="submit">Add Role to My Account →</button>
+
+        </form>
+
+        <h2>Switch Your Active Role</h2>
+
+        <p class="muted">
+            Switch between the roles assigned to your account.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.switch_role') }}">
+
+            <label for="switch_role">Choose an assigned role</label>
+
+            <select name="role" id="switch_role" required>
+
+                {% for role in roles %}
+                    <option value="{{ role }}"
+                        {% if role == current_role %}selected{% endif %}>
+                        {{ role.replace("_", " ")|title }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Switch Role →</button>
+
+        </form>
+
+        <a class="back" href="{{ url_for('dashboard.index') }}">
+            ← Back to Dashboard
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

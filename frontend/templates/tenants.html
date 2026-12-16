@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Tenant Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        :root {
+            --ivory: #f7f4ed;
+            --white: #ffffff;
+            --charcoal: #25251f;
+            --gold: #b4935a;
+            --muted: #77766f;
+            --line: #e8e1d5;
+        }
+
+        body {
+            background: var(--ivory);
+            color: var(--charcoal);
+        }
+
+        .dashboard-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px 24px 60px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--charcoal);
+        }
+
+        .brand span { color: var(--gold); }
+
+        .logout-link {
+            color: var(--charcoal);
+            text-decoration: none;
+            border: 1px solid var(--gold);
+            padding: 10px 19px;
+            border-radius: 7px;
+        }
+
+        .welcome-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 25px rgba(40, 35, 25, 0.045);
+        }
+
+        .hero {
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+            background:
+                linear-gradient(90deg, rgba(20,20,18,.82), rgba(20,20,18,.12)),
+                url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85")
+                center 55% / cover;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 24px;
+        }
+
+        .hero .subtitle {
+            color: #e2c58f;
+            letter-spacing: 3px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: clamp(30px, 5vw, 43px);
+            margin: 8px 0;
+        }
+
+        .hero p { color: #f0eee8; }
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p,
+        .empty-message {
+            color: var(--muted);
+        }
+
+        .tenant-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: #fffefa;
+            color: var(--charcoal);
+            font: inherit;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(180,147,90,.12);
+        }
+
+        .tenant-form button {
+            grid-column: 1 / -1;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: var(--charcoal);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tenant-form button:hover {
+            background: var(--gold);
+        }
+
+        .tenant-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .tenant-card {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fffefa;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .tenant-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40,35,25,.07);
+        }
+
+        .tenant-card h3 {
+            color: var(--gold);
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .tenant-card p {
+            color: #65645e;
+            font-size: 14px;
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .tenant-card strong {
+            color: var(--charcoal);
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 16px;
+        }
+
+        .message.success {
+            background: #e8f3e8;
+            color: #285b32;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #f9e9e6;
+            color: #8a3328;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-container { padding: 18px 14px 40px; }
+            .hero { padding: 24px; min-height: 220px; }
+            .welcome-card { padding: 20px; }
+            .dashboard-header { gap: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+<main class="dashboard-container">
+
+    <header class="dashboard-header">
+        <div class="brand">Estate<span>IQ</span></div>
+
+        <a class="logout-link" href="{{ url_for('dashboard.index') }}">
+            Dashboard
+        </a>
+    </header>
+
+    <section class="hero">
+        <p class="subtitle">PROPERTY MANAGEMENT</p>
+        <h1>Tenant Management</h1>
+        <p>Manage residents, apartment assignments and lease records.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="welcome-card">
+        <div class="section-heading">
+            <h2>Create a Tenant Lease</h2>
+            <p>Assign a registered tenant to an available apartment.</p>
+        </div>
+
+        {% if available_tenants and apartments %}
+
+        <form method="POST" class="tenant-form">
+
+            <div class="field">
+                <label for="tenant_id">Registered Tenant</label>
+                <select name="tenant_id" id="tenant_id" required>
+                    <option value="">Select a tenant</option>
+                    {% for tenant in available_tenants %}
+                    <option value="{{ tenant.user_id }}">
+                        {{ tenant.full_name }} — {{ tenant.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="apartment_id">Vacant Apartment</label>
+                <select name="apartment_id" id="apartment_id" required>
+                    <option value="">Select an apartment</option>
+                    {% for apartment in apartments %}
+                    <option value="{{ apartment.apartment_id }}">
+                        {{ apartment.building_name }} —
+                        {{ apartment.unit_number }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="start_date">Lease Start Date</label>
+                <input type="date" name="start_date" id="start_date" required>
+            </div>
+
+            <div class="field">
+                <label for="end_date">Lease End Date</label>
+                <input type="date" name="end_date" id="end_date">
+            </div>
+
+            <div class="field">
+                <label for="monthly_rent">Monthly Rent (₹)</label>
+                <input type="number" name="monthly_rent"
+                       id="monthly_rent" min="1" step="0.01" required>
+            </div>
+
+            <div class="field">
+                <label for="security_deposit">Security Deposit (₹)</label>
+                <input type="number" name="security_deposit"
+                       id="security_deposit" min="0" step="0.01" value="0">
+            </div>
+
+            <button type="submit">Create Lease →</button>
+
+        </form>
+
+        {% elif not available_tenants %}
+            <p class="empty-message">
+                No unassigned registered tenant accounts are available.
+                Create a tenant account through the registration page first.
+            </p>
+
+        {% else %}
+            <p class="empty-message">
+                No vacant apartments are available.
+                Add or update an apartment before creating a lease.
+            </p>
+        {% endif %}
+    </section>
+
+    <section class="welcome-card">
+        <div class="section-heading">
+            <h2>Registered Tenants & Leases</h2>
+            <p>View current tenant and lease information.</p>
+        </div>
+
+        {% if tenants %}
+        <div class="tenant-list">
+
+            {% for tenant in tenants %}
+            <article class="tenant-card">
+                <h3>{{ tenant.full_name }}</h3>
+
+                <p><strong>Email:</strong> {{ tenant.email }}</p>
+                <p><strong>Building:</strong> {{ tenant.building_name }}</p>
+                <p><strong>Apartment:</strong> {{ tenant.unit_number }}</p>
+
+                <p>
+                    <strong>Monthly Rent:</strong>
+                    ₹{{ '{:,.2f}'.format(tenant.monthly_rent) }}
+                </p>
+
+                <p>
+                    <strong>Deposit:</strong>
+                    ₹{{ '{:,.2f}'.format(tenant.security_deposit) }}
+                </p>
+
+                <p><strong>Start:</strong> {{ tenant.start_date }}</p>
+                <p><strong>End:</strong> {{ tenant.end_date or 'Not specified' }}</p>
+                <p><strong>Status:</strong> {{ tenant.status|title }}</p>
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+            <p class="empty-message">No lease records are available yet.</p>
+        {% endif %}
+    </section>
+
+</main>
+</body>
+</html>

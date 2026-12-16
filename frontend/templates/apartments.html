@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Apartments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f5f3ee;
+            color: #292b25;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .page {
+            max-width: 1320px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        .brand {
+            font-size: 25px;
+            font-weight: 700;
+            color: #252b25;
+        }
+        .brand span { color: #a58a58; }
+        .back-link {
+            color: #92794c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .hero {
+            min-height: 270px;
+            border-radius: 19px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+            background:
+                linear-gradient(90deg, rgba(20,24,21,.88), rgba(20,24,21,.18)),
+                url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85') center/cover;
+            margin-bottom: 30px;
+        }
+        .hero small {
+            color: #e2c991;
+            letter-spacing: 3px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .hero h1 {
+            font: 500 clamp(34px,5vw,50px) 'Playfair Display', serif;
+            margin: 12px 0;
+        }
+        .hero p { color: #e8e5dc; margin: 0; }
+        .message {
+            padding: 14px 18px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            background: #eee8d9;
+            border-left: 4px solid #ad9059;
+            color: #4d493e;
+        }
+        .panel {
+            background: #fff;
+            border: 1px solid #e9e4d9;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 28px rgba(40,35,20,.04);
+        }
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        h2 {
+            font: 600 27px 'Playfair Display', serif;
+            margin: 0;
+        }
+        .section-heading span {
+            color: #92794c;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        label {
+            color: #55564d;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        input, select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #e3dfd5;
+            border-radius: 8px;
+            background: #faf9f6;
+            color: #292b25;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #b99a61;
+            box-shadow: 0 0 0 3px rgba(185,154,97,.12);
+        }
+        button {
+            margin-top: 24px;
+            padding: 14px 27px;
+            border: none;
+            border-radius: 8px;
+            background: #252b25;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+        button:hover {
+            background: #9b8050;
+            transform: translateY(-2px);
+        }
+        .manage-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #92794c;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .apartment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(270px,1fr));
+            gap: 20px;
+        }
+        .apartment-card {
+            background: #fff;
+            border: 1px solid #e9e4d9;
+            border-radius: 14px;
+            padding: 23px;
+            box-shadow: 0 7px 25px rgba(40,35,20,.035);
+            transition: .25s;
+        }
+        .apartment-card:hover {
+            transform: translateY(-4px);
+            border-color: #c9b487;
+            box-shadow: 0 15px 30px rgba(40,35,20,.08);
+        }
+        .apartment-card small {
+            color: #a1844e;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .apartment-card h3 {
+            font: 600 22px 'Playfair Display',serif;
+            margin: 12px 0 18px;
+        }
+        .apartment-card p {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 10px;
+            margin: 0 0 10px;
+            border-bottom: 1px solid #f0ede6;
+            font-size: 13px;
+            color: #77776e;
+        }
+        .apartment-card p strong {
+            color: #373a32;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #eee8d9;
+            color: #80663b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .empty {
+            padding: 45px 20px;
+            text-align: center;
+            background: #faf9f6;
+            border: 1px dashed #c9bea8;
+            border-radius: 12px;
+            color: #77776e;
+        }
+        @media(max-width:650px) {
+            .page { padding: 22px 5%; }
+            .hero { padding: 25px; }
+            .panel { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .section-heading { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+
+    <header class="topbar">
+        <div class="brand">Estate<span>IQ</span>.</div>
+        <a class="back-link" href="{{ url_for('dashboard.index') }}">← Dashboard</a>
+    </header>
+
+    <section class="hero">
+        <small>ESTATEIQ / PROPERTY COLLECTION</small>
+        <h1>Apartment Management</h1>
+        <p>Manage your residential spaces with clarity and elegance.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if role in ['admin', 'property_manager'] %}
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Add New Apartment</h2>
+            <span>Property Registration</span>
+        </div>
+
+        {% if buildings %}
+        <form method="POST">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Select Building</label>
+                    <select name="building_id" required>
+                        <option value="">Choose a building</option>
+                        {% for building in buildings %}
+                        <option value="{{ building['building_id'] }}">
+                            {{ building['building_name'] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Unit Number</label>
+                    <input name="unit_number" required placeholder="Example: A-101">
+                </div>
+
+                <div class="form-group">
+                    <label>Floor Number</label>
+                    <input type="number" name="floor_number" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Bedrooms</label>
+                    <input type="number" name="bedrooms" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Bathrooms</label>
+                    <input type="number" name="bathrooms" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Area (sq. ft.)</label>
+                    <input type="number" name="area_sqft" min="1" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Furnishing</label>
+                    <select name="furnishing">
+                        <option value="Unfurnished">Unfurnished</option>
+                        <option value="Semi-furnished">Semi-furnished</option>
+                        <option value="Fully furnished">Fully furnished</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Availability Status</label>
+                    <select name="status" required>
+                        <option value="vacant">Vacant</option>
+                        <option value="occupied">Occupied</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Monthly Rent (₹)</label>
+                    <input type="number" name="monthly_rent" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Selling Price (₹)</label>
+                    <input type="number" name="selling_price" min="0" step="0.01">
+                </div>
+
+            </div>
+            <button type="submit">+ Add Apartment</button>
+        </form>
+        {% else %}
+            <div class="empty">
+                <p>Add a building before registering apartments.</p>
+                <a class="manage-link" href="{{ url_for('properties.index') }}">Manage Buildings →</a>
+            </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Registered Apartments</h2>
+            <span>Your Property Collection</span>
+        </div>
+
+        {% if apartments %}
+        <div class="apartment-grid">
+            {% for apartment in apartments %}
+            <article class="apartment-card">
+                <small>EstateIQ Residence</small>
+                <h3>{{ apartment['building_name'] }} — {{ apartment['unit_number'] }}</h3>
+
+                <p><strong>Floor</strong><span>{{ apartment['floor_number'] }}</span></p>
+                <p><strong>Bedrooms</strong><span>{{ apartment['bedrooms'] }}</span></p>
+                <p><strong>Bathrooms</strong><span>{{ apartment['bathrooms'] }}</span></p>
+                <p><strong>Area</strong><span>{{ apartment['area_sqft'] }} sq. ft.</span></p>
+                <p><strong>Furnishing</strong><span>{{ apartment['furnishing'] or 'Not specified' }}</span></p>
+                <p><strong>Status</strong><span class="status">{{ apartment['status']|title }}</span></p>
+
+                <p>
+                    <strong>Monthly Rent</strong>
+                    <span>{{ '₹{:,.2f}'.format(apartment['monthly_rent']) if apartment['monthly_rent'] is not none else 'Not set' }}</span>
+                </p>
+
+                <p>
+                    <strong>Selling Price</strong>
+                    <span>{{ '₹{:,.2f}'.format(apartment['selling_price']) if apartment['selling_price'] is not none else 'Not set' }}</span>
+                </p>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <h3>No Apartments Registered Yet</h3>
+            <p>Your registered apartments will appear here.</p>
+        </div>
+        {% endif %}
+    </section>
+
+</main>
+</body>
+</html>

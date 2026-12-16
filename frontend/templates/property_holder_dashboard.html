@@ -1,0 +1,632 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Property Holder Dashboard</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f7f3eb;
+            color: #292820;
+        }
+
+        header {
+            background: #fffdf8;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #e8dfcf;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #a77d38;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #5b4a2c;
+            border: 1px solid #dfcfad;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            background: #b18a4a;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1450px;
+            margin: 30px auto;
+        }
+
+        .hero {
+            min-height: 260px;
+            padding: 45px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+            background:
+                linear-gradient(90deg, rgba(20,18,14,.82), rgba(20,18,14,.25)),
+                url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85");
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 4vw, 43px);
+            margin: 0 0 10px;
+        }
+
+        .hero p { color: #f3e8d5; }
+
+        .eyebrow {
+            color: #d9bd83;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .section-title {
+            margin: 35px 0 17px;
+            font-size: 23px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            display: block;
+            text-decoration: none;
+            background: #fffdf8;
+            padding: 22px;
+            border: 1px solid #e9dfce;
+            border-radius: 13px;
+            box-shadow: 0 5px 18px rgba(65, 48, 20, .045);
+            transition: .2s;
+            color: inherit;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: #bd995b;
+            box-shadow: 0 8px 22px rgba(65, 48, 20, .1);
+        }
+
+        .stat-card p {
+            margin: 0 0 12px;
+            color: #81745f;
+            font-size: 13px;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 27px;
+            color: #a77d38;
+        }
+
+        .stat-card small {
+            display: block;
+            margin-top: 10px;
+            color: #9a8c76;
+        }
+
+        .income-card h2 { font-size: 23px; }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-card {
+            background: #eee5d5;
+            border-radius: 12px;
+            padding: 20px;
+            text-decoration: none;
+            color: #4b3a20;
+            border: 1px solid #e1d3bc;
+            transition: .2s;
+        }
+
+        .quick-card:hover {
+            background: #e5d5b9;
+            transform: translateY(-3px);
+        }
+
+        .quick-card h3 { margin: 0 0 8px; }
+        .quick-card p { margin: 0; font-size: 13px; color: #75664f; }
+
+        .panel {
+            background: #fffdf8;
+            border: 1px solid #e9dfce;
+            border-radius: 14px;
+            padding: 23px;
+            margin-top: 18px;
+            box-shadow: 0 5px 18px rgba(65, 48, 20, .04);
+            scroll-margin-top: 20px;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .panel-heading h2 { margin: 0; font-size: 20px; }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0 18px;
+        }
+
+        input, select {
+            background: #fff;
+            border: 1px solid #d9cbb5;
+            border-radius: 7px;
+            padding: 11px 13px;
+            font-size: 13px;
+            color: #383329;
+            min-width: 170px;
+            outline: none;
+        }
+
+        input:focus, select:focus { border-color: #aa8242; }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: #eee5d5;
+            color: #5b4727;
+            text-align: left;
+            font-size: 12px;
+            padding: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #eee8dc;
+            font-size: 13px;
+        }
+
+        tbody tr:hover { background: #faf6ee; }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .occupied, .active {
+            background: #e2f0e3;
+            color: #347344;
+        }
+
+        .vacant {
+            background: #fff0d7;
+            color: #9b6a1b;
+        }
+
+        .maintenance, .completed, .cancelled {
+            background: #f5e2df;
+            color: #9b4840;
+        }
+
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        .property-card {
+            padding: 20px;
+            border: 1px solid #e8decc;
+            border-radius: 11px;
+            background: #fffaf1;
+        }
+
+        .property-card h3 {
+            color: #9c7438;
+            margin: 0 0 10px;
+        }
+
+        .property-card p {
+            font-size: 13px;
+            color: #756b5a;
+            line-height: 1.7;
+        }
+
+        .property-income {
+            font-weight: 700;
+            color: #80602d !important;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #8b806e;
+            padding: 22px;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #958975;
+            font-size: 12px;
+        }
+
+        @media(max-width: 650px) {
+            .hero { padding: 28px; }
+            .container { width: 94%; }
+            .panel { padding: 15px; }
+            header { padding: 15px 4%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">ESTATEIQ</div>
+    <nav class="nav-links">
+        <a href="{{ url_for('auth.account_roles') }}">My Account & Roles</a>
+        <a href="{{ url_for('auth.account_roles') }}">⇄ Switch Active Role</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="eyebrow">Property Holder Dashboard</span>
+        <h1>Welcome, {{ name }}.</h1>
+        <p>Manage your properties, apartments, tenants and rental income.</p>
+    </section>
+
+    <h2 class="section-title">Your Portfolio Overview</h2>
+
+    <section class="stats">
+
+        <a class="stat-card" href="#properties">
+            <p>Total Properties</p>
+            <h2>{{ stats.property_count }}</h2>
+            <small>View your properties →</small>
+        </a>
+
+        <a class="stat-card" href="#apartments">
+            <p>Total Apartments</p>
+            <h2>{{ stats.apartment_count }}</h2>
+            <small>View all apartments →</small>
+        </a>
+
+        <a class="stat-card" href="#apartments"
+           data-apartment-filter="occupied">
+            <p>Occupied Apartments</p>
+            <h2>{{ stats.occupied_count }}</h2>
+            <small>View occupied units →</small>
+        </a>
+
+        <a class="stat-card" href="#apartments"
+           data-apartment-filter="vacant">
+            <p>Vacant Apartments</p>
+            <h2>{{ stats.vacant_count }}</h2>
+            <small>View vacant units →</small>
+        </a>
+
+        <a class="stat-card" href="#tenants">
+            <p>Active Tenants</p>
+            <h2>{{ stats.tenant_count }}</h2>
+            <small>View tenant records →</small>
+        </a>
+
+        <a class="stat-card income-card" href="#leases">
+            <p>Monthly Rental Income</p>
+            <h2>₹{{ "{:,.0f}".format(stats.monthly_income) }}</h2>
+            <small>View lease records →</small>
+        </a>
+
+    </section>
+
+    <h2 class="section-title">Manage Your Estate</h2>
+
+    <section class="quick-links">
+        <a class="quick-card" href="{{ url_for('properties.index') }}">
+            <h3>My Properties</h3>
+            <p>View and manage your property portfolio.</p>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('apartments.index') }}">
+            <h3>My Apartments</h3>
+            <p>Manage apartment details and availability.</p>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('tenants.index') }}">
+            <h3>My Tenants</h3>
+            <p>View and manage tenant information.</p>
+        </a>
+
+        <a class="quick-card" href="{{ url_for('predictions.rent_prediction') }}">
+            <h3>Rental Estimates</h3>
+            <p>Explore machine learning rental predictions.</p>
+        </a>
+    </section>
+
+    <section class="panel" id="properties">
+        <div class="panel-heading">
+            <h2>My Properties & Rental Income</h2>
+        </div>
+
+        <div class="property-grid">
+            {% for property in properties %}
+            <article class="property-card">
+                <h3>{{ property.building_name }}</h3>
+                <p>
+                    {{ property.address }}<br>
+                    {{ property.city }}, {{ property.state }} - {{ property.pincode }}<br>
+                    Property Type: {{ property.property_type }}<br>
+                    Floors: {{ property.total_floors }}<br>
+                    Apartments: {{ property.apartment_count }}
+                </p>
+                <p class="property-income">
+                    Monthly Rental Income:
+                    ₹{{ "{:,.0f}".format(property.monthly_income or 0) }}
+                </p>
+            </article>
+            {% else %}
+            <p>No properties found.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel" id="apartments">
+        <div class="panel-heading">
+            <h2>Apartment Management</h2>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="apartmentSearch"
+                   placeholder="Search apartment or building...">
+
+            <select id="apartmentStatus">
+                <option value="all">All Apartments</option>
+                <option value="occupied">Occupied</option>
+                <option value="vacant">Vacant</option>
+                <option value="maintenance">Maintenance</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Building</th>
+                        <th>Unit</th>
+                        <th>Floor</th>
+                        <th>Bedrooms</th>
+                        <th>Area (sq.ft.)</th>
+                        <th>Furnishing</th>
+                        <th>Monthly Rent</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="apartmentTable">
+                    {% for apartment in apartments %}
+                    <tr class="apartment-row">
+                        <td>{{ apartment.building_name }}</td>
+                        <td>{{ apartment.unit_number }}</td>
+                        <td>{{ apartment.floor_number }}</td>
+                        <td>{{ apartment.bedrooms }}</td>
+                        <td>{{ apartment.area_sqft }}</td>
+                        <td>{{ apartment.furnishing }}</td>
+                        <td>₹{{ "{:,.0f}".format(apartment.monthly_rent) }}</td>
+                        <td>
+                            <span class="status {{ apartment.status|lower }}">
+                                {{ apartment.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8">No apartments found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-message" id="apartmentEmpty">
+            No apartments match your search.
+        </p>
+    </section>
+
+    <section class="panel" id="tenants">
+        <div class="panel-heading">
+            <h2>Active Tenant Records</h2>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="tenantSearch"
+                   placeholder="Search tenant, email or apartment...">
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tenant Name</th>
+                        <th>Email</th>
+                        <th>Building</th>
+                        <th>Apartment</th>
+                        <th>Monthly Rent</th>
+                        <th>Lease Start</th>
+                        <th>Lease End</th>
+                    </tr>
+                </thead>
+                <tbody id="tenantTable">
+                    {% for tenant in active_tenants %}
+                    <tr class="tenant-row">
+                        <td>{{ tenant.full_name }}</td>
+                        <td>{{ tenant.email }}</td>
+                        <td>{{ tenant.building_name }}</td>
+                        <td>{{ tenant.unit_number }}</td>
+                        <td>₹{{ "{:,.0f}".format(tenant.monthly_rent) }}</td>
+                        <td>{{ tenant.start_date }}</td>
+                        <td>{{ tenant.end_date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7">No active tenants found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-message" id="tenantEmpty">
+            No tenants match your search.
+        </p>
+    </section>
+
+    <section class="panel" id="leases">
+        <div class="panel-heading">
+            <h2>Lease History</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Lease ID</th>
+                        <th>Tenant</th>
+                        <th>Building</th>
+                        <th>Apartment</th>
+                        <th>Monthly Rent</th>
+                        <th>Deposit</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lease in leases %}
+                    <tr>
+                        <td>#{{ lease.lease_id }}</td>
+                        <td>{{ lease.tenant_name }}</td>
+                        <td>{{ lease.building_name }}</td>
+                        <td>{{ lease.unit_number }}</td>
+                        <td>₹{{ "{:,.0f}".format(lease.monthly_rent) }}</td>
+                        <td>₹{{ "{:,.0f}".format(lease.security_deposit) }}</td>
+                        <td>{{ lease.start_date }}</td>
+                        <td>{{ lease.end_date }}</td>
+                        <td>
+                            <span class="status {{ lease.status|lower }}">
+                                {{ lease.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9">No lease records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    EstateIQ | Intelligent Property Management System
+</footer>
+
+<script>
+    const apartmentSearch = document.getElementById("apartmentSearch");
+    const apartmentStatus = document.getElementById("apartmentStatus");
+    const apartmentRows = document.querySelectorAll(".apartment-row");
+    const apartmentEmpty = document.getElementById("apartmentEmpty");
+
+    function filterApartments() {
+        const search = apartmentSearch.value.toLowerCase().trim();
+        const status = apartmentStatus.value;
+        let visible = 0;
+
+        apartmentRows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            const rowStatus = row.cells[7].innerText.toLowerCase().trim();
+
+            const matchesSearch = text.includes(search);
+            const matchesStatus = status === "all" || rowStatus === status;
+
+            row.style.display = matchesSearch && matchesStatus ? "" : "none";
+
+            if (matchesSearch && matchesStatus) visible++;
+        });
+
+        apartmentEmpty.style.display = visible === 0 ? "block" : "none";
+    }
+
+    apartmentSearch.addEventListener("input", filterApartments);
+    apartmentStatus.addEventListener("change", filterApartments);
+
+    document.querySelectorAll("[data-apartment-filter]").forEach(card => {
+        card.addEventListener("click", () => {
+            apartmentStatus.value = card.dataset.apartmentFilter;
+            filterApartments();
+        });
+    });
+
+    const tenantSearch = document.getElementById("tenantSearch");
+    const tenantRows = document.querySelectorAll(".tenant-row");
+    const tenantEmpty = document.getElementById("tenantEmpty");
+
+    tenantSearch.addEventListener("input", () => {
+        const search = tenantSearch.value.toLowerCase().trim();
+        let visible = 0;
+
+        tenantRows.forEach(row => {
+            const matches = row.innerText.toLowerCase().includes(search);
+            row.style.display = matches ? "" : "none";
+            if (matches) visible++;
+        });
+
+        tenantEmpty.style.display = visible === 0 ? "block" : "none";
+    });
+</script>
+
+</body>
+</html>

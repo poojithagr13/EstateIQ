@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Luxury Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f2ec;
+            color: #25251f;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .layout { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #191a18;
+            color: #fff;
+            padding: 32px 20px;
+        }
+
+        .brand {
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            color: #d9bd83;
+        }
+
+        .sidebar-subtitle {
+            color: #99978f;
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            margin: 8px 0 42px;
+        }
+
+        .nav-label {
+            color: #a99a78;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin: 28px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #d2d0c9;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover {
+            background: #34342e;
+            color: #e4c991;
+            transform: translateX(3px);
+        }
+
+        .sidebar .account-link {
+            border: 1px solid #6f6247;
+            color: #e4c991;
+            margin-top: 15px;
+        }
+
+        .sidebar .switch-link {
+            background: #34342e;
+            border: 1px solid #a88b56;
+            color: #e4c991;
+            font-weight: 700;
+        }
+
+        .sidebar .logout-link { color: #e7a6a0; }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 36px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .eyebrow {
+            color: #9a8355;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        .top h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(27px, 3vw, 37px);
+            font-weight: 500;
+            margin: 9px 0;
+            color: #292820;
+        }
+
+        .muted { color: #858177; font-size: 13px; }
+
+        .account-pill {
+            display: inline-block;
+            padding: 8px 15px;
+            margin-top: 10px;
+            border: 1px solid #d8c8a6;
+            border-radius: 30px;
+            color: #876d3e;
+            background: #eee7d9;
+            font-size: 11px;
+            text-transform: capitalize;
+        }
+
+        .hero {
+            min-height: 285px;
+            margin-top: 30px;
+            padding: 38px;
+            border-radius: 15px;
+            color: white;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg, rgba(20,20,18,.88), rgba(20,20,18,.25)),
+                url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85")
+                center 55% / cover;
+            box-shadow: 0 15px 35px rgba(40,35,25,.12);
+        }
+
+        .hero-content { max-width: 550px; }
+
+        .hero .eyebrow { color: #e5ca91; }
+
+        .hero h2 {
+            font-family: Georgia, serif;
+            font-size: clamp(29px, 4vw, 43px);
+            font-weight: 400;
+            margin: 13px 0;
+        }
+
+        .hero p {
+            color: #e5e1d7;
+            line-height: 1.8;
+            font-size: 14px;
+            max-width: 490px;
+        }
+
+        .section-heading { margin-top: 39px; }
+
+        .section-heading h2 {
+            font-family: Georgia, serif;
+            font-size: 25px;
+            font-weight: 500;
+            margin: 0 0 7px;
+        }
+
+        .section-heading p {
+            color: #858177;
+            font-size: 13px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .card {
+            padding: 25px;
+            min-height: 205px;
+            background: #fffefa;
+            border: 1px solid #e8e2d6;
+            border-radius: 12px;
+            transition: .25s ease;
+            box-shadow: 0 5px 18px rgba(50,45,35,.035);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #c7ad78;
+            box-shadow: 0 15px 30px rgba(50,45,35,.09);
+        }
+
+        .card-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f1eadc;
+            color: #9b7c43;
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #292820;
+            font-family: Georgia, serif;
+            font-size: 19px;
+            font-weight: 500;
+            margin: 0 0 10px;
+        }
+
+        .card p {
+            color: #817d73;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 13px;
+            color: #94743e;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .card a:hover { color: #25251f; }
+
+        .footer {
+            margin-top: 42px;
+            padding: 20px 0;
+            border-top: 1px solid #e1dbcf;
+            color: #969084;
+            font-size: 11px;
+        }
+
+        @media(max-width: 850px) {
+            .layout { display: block; }
+
+            .sidebar {
+                width: 100%;
+                padding: 22px;
+            }
+
+            .sidebar-subtitle { margin-bottom: 20px; }
+            .sidebar a { display: inline-block; margin: 4px; }
+            .nav-label { margin-top: 15px; }
+            .main { padding: 25px 20px; }
+        }
+
+        @media(max-width: 500px) {
+            .main { padding: 20px 15px; }
+            .hero { padding: 25px 21px; min-height: 260px; }
+            .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">EstateIQ.</div>
+        <div class="sidebar-subtitle">PROPERTY INTELLIGENCE</div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+        <a href="{{ url_for('properties.index') }}">Properties</a>
+        <a href="{{ url_for('apartments.index') }}">Apartments</a>
+        <a href="{{ url_for('tenants.index') }}">Tenants</a>
+
+        <div class="nav-label">INTELLIGENCE</div>
+        <a href="{{ url_for('predictions.predictions_home') }}">Price Prediction</a>
+        <a href="{{ url_for('analytics.analytics_home') }}">ML Analytics</a>
+
+        <div class="nav-label">ACCOUNT</div>
+        <a class="account-link" href="{{ url_for('auth.manage_roles') }}">
+            My Account & Roles
+        </a>
+
+        <a class="switch-link" href="{{ url_for('auth.manage_roles') }}">
+            ⇄ Switch Active Role
+        </a>
+
+        <a class="logout-link" href="{{ url_for('auth.logout') }}">
+            Logout
+        </a>
+    </aside>
+
+    <main class="main">
+
+        <header class="top">
+            <div>
+                <div class="eyebrow">ESTATEIQ / PRIVATE WORKSPACE</div>
+
+                <h1>
+                    {% if role == "admin" %}
+                        Admin Dashboard
+                    {% else %}
+                        Property Manager Dashboard
+                    {% endif %}
+                </h1>
+
+                <p class="muted">
+                    Your complete property management overview.
+                </p>
+
+                <span class="account-pill">
+                    {{ role|replace('_', ' ')|title }} Account
+                </span>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-content">
+                <div class="eyebrow">WELCOME TO ESTATEIQ</div>
+
+                <h2>Welcome, {{ name }}.</h2>
+
+                <p>
+                    A smarter approach to property management.
+                    Oversee buildings, apartments and tenants while
+                    discovering intelligent property price insights.
+                </p>
+            </div>
+        </section>
+
+        <section class="section-heading">
+            <div class="eyebrow">YOUR CONTROL CENTRE</div>
+            <h2>Management Workspace</h2>
+            <p>Everything you need, thoughtfully organised in one place.</p>
+        </section>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-icon">⌂</div>
+                <h3>Property Management</h3>
+                <p>Manage buildings, locations and property information.</p>
+                <a href="{{ url_for('properties.index') }}">Manage Properties →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">▦</div>
+                <h3>Apartment Management</h3>
+                <p>Monitor apartments, availability and occupancy.</p>
+                <a href="{{ url_for('apartments.index') }}">View Apartments →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">♙</div>
+                <h3>Tenant Management</h3>
+                <p>Access tenant accounts, rental records and lease details.</p>
+                <a href="{{ url_for('tenants.index') }}">Manage Tenants →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">↗</div>
+                <h3>Price Prediction</h3>
+                <p>Explore estimated rental and selling prices using machine learning.</p>
+                <a href="{{ url_for('predictions.predictions_home') }}">Open Predictions →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">▤</div>
+                <h3>ML Analytics</h3>
+                <p>Explore model performance, evaluation metrics and insights.</p>
+                <a href="{{ url_for('analytics.analytics_home') }}">View Analytics →</a>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            EstateIQ — Intelligent Property Management System
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

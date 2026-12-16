@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIQ | Choose Your Role</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --ivory: #f7f4ed;
+            --white: #ffffff;
+            --charcoal: #25251f;
+            --gold: #b4935a;
+            --muted: #77766f;
+            --line: #e8e1d5;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px 18px;
+            background: var(--ivory);
+            color: var(--charcoal);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+            padding: 38px;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 15px 45px rgba(40,35,25,.06);
+        }
+
+        .brand {
+            color: var(--charcoal);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand span { color: var(--gold); }
+
+        .eyebrow {
+            margin-top: 30px;
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            margin: 12px 0;
+            font-size: 34px;
+        }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 13px;
+        }
+
+        .section-title {
+            margin-top: 38px;
+            margin-bottom: 8px;
+            font-size: 19px;
+        }
+
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 17px;
+            margin-top: 22px;
+        }
+
+        .role-card {
+            padding: 23px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fffefa;
+            transition: .25s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold);
+            box-shadow: 0 10px 25px rgba(40,35,25,.07);
+        }
+
+        .role-card label {
+            display: block;
+            cursor: pointer;
+        }
+
+        .role-card input {
+            accent-color: var(--gold);
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        .role-icon {
+            display: block;
+            margin-top: 15px;
+            font-size: 27px;
+        }
+
+        .role-card h3 {
+            color: var(--charcoal);
+            margin: 12px 0 8px;
+            font-size: 16px;
+        }
+
+        .role-card p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 12px;
+            min-height: 42px;
+        }
+
+        .assigned {
+            display: inline-block;
+            margin-top: 10px;
+            color: #557b54;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: var(--charcoal);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            background: var(--gold);
+        }
+
+        .continue-button {
+            margin-top: 27px;
+        }
+
+        .add-role {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .add-role form {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .add-button {
+            background: #fffefa;
+            color: var(--charcoal);
+            border: 1px solid var(--gold);
+        }
+
+        .add-button:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        .message {
+            padding: 13px;
+            margin-top: 15px;
+            border-radius: 7px;
+            background: #edf4e9;
+            color: #41633d;
+            font-size: 12px;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #f9e9e6;
+            color: #8a3328;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 30px;
+            color: #92713e;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logout:hover { text-decoration: underline; }
+
+        .divider {
+            height: 1px;
+            background: var(--line);
+            margin-top: 35px;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 18px 12px; }
+
+            .container { padding: 24px 19px; }
+
+            h1 { font-size: 27px; }
+
+            .role-card p { min-height: auto; }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <div class="brand">Estate<span>IQ</span></div>
+
+    <p class="eyebrow">PERSONALIZED PROPERTY EXPERIENCE</p>
+
+    <h1>Welcome, {{ name }}!</h1>
+
+    <p class="muted">
+        One account. Multiple possibilities.
+        Choose how you want to use EstateIQ today.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <h2 class="section-title">Your Available Roles</h2>
+
+    <p class="muted">
+        Select one of the roles already assigned to your account.
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.select_role') }}">
+
+        <div class="roles">
+
+            {% for role in roles %}
+
+            <div class="role-card">
+
+                <label>
+
+                    <input
+                        type="radio"
+                        name="role"
+                        value="{{ role }}"
+                        required
+                    >
+
+                    {% if role == "tenant" %}
+                        <span class="role-icon">🏠</span>
+                        <h3>Tenant</h3>
+                        <p>Discover homes, explore rentals and manage your lease.</p>
+
+                    {% elif role == "property_holder" %}
+                        <span class="role-icon">🏢</span>
+                        <h3>Property Holder</h3>
+                        <p>Manage your properties, apartments and tenants.</p>
+
+                    {% elif role == "property_manager" %}
+                        <span class="role-icon">📋</span>
+                        <h3>Property Manager</h3>
+                        <p>Manage properties assigned to you.</p>
+
+                    {% elif role == "admin" %}
+                        <span class="role-icon">⚙️</span>
+                        <h3>Administrator</h3>
+                        <p>Access authorized administration features.</p>
+                    {% endif %}
+
+                    <span class="assigned">
+                        ✓ Assigned to your account
+                    </span>
+
+                </label>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <button class="continue-button" type="submit">
+            Continue to Dashboard →
+        </button>
+
+    </form>
+
+    <div class="divider"></div>
+
+    <h2 class="section-title">Want to use another role?</h2>
+
+    <p class="muted">
+        Add another role to this same account.
+        Your email and password will remain unchanged.
+    </p>
+
+    <div class="add-role">
+
+        {% if "tenant" not in roles %}
+        <form method="POST" action="{{ url_for('auth.add_role') }}">
+            <input type="hidden" name="role" value="tenant">
+            <button class="add-button" type="submit">
+                + Add Tenant
+            </button>
+        </form>
+        {% endif %}
+
+        {% if "property_holder" not in roles %}
+        <form method="POST" action="{{ url_for('auth.add_role') }}">
+            <input type="hidden" name="role" value="property_holder">
+            <button class="add-button" type="submit">
+                + Add Property Holder
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+    <a class="logout" href="{{ url_for('auth.logout') }}">
+        ← Sign out
+    </a>
+
+</main>
+
+</body>
+</html>
