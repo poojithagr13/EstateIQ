@@ -1,9 +1,25 @@
+
 from flask import Flask, redirect, url_for
 
 from backend.config import Config
 from backend.database import initialize_database
 
-# Import all blueprints
+# CREATE FLASK APPLICATION
+app = Flask(
+    __name__,
+    template_folder="frontend/templates",
+    static_folder="frontend/static"
+)
+
+# LOAD CONFIGURATION
+app.config.from_object(Config)
+
+# INITIALIZE DATABASE
+# This runs when Gunicorn imports app.py on Render.
+# It also runs when the application starts locally.
+initialize_database()
+
+# IMPORT ALL BLUEPRINTS
 from backend.routes.auth import auth_bp
 from backend.routes.dashboard import dashboard_bp
 from backend.routes.properties import properties_bp
@@ -13,19 +29,6 @@ from backend.routes.predictions import predictions_bp
 from backend.routes.analytics import analytics_bp
 from backend.routes.payments import payments_bp
 from backend.routes.maintenance import maintenance_bp
-
-
-# CREATE FLASK APPLICATION
-app = Flask(
-    __name__,
-    template_folder="frontend/templates",
-    static_folder="frontend/static"
-)
-
-
-# LOAD CONFIGURATION
-app.config.from_object(Config)
-
 
 # REGISTER BLUEPRINTS
 app.register_blueprint(auth_bp)
@@ -45,7 +48,6 @@ def home():
     return redirect(url_for("auth.login"))
 
 
-# RUN APPLICATION
+# RUN APPLICATION LOCALLY
 if __name__ == "__main__":
-    initialize_database()
     app.run(debug=True)
