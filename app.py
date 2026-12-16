@@ -26,6 +26,9 @@ app = Flask(
 # LOAD CONFIGURATION
 app.config.from_object(Config)
 
+# INITIALIZE DATABASE FOR BOTH LOCAL RUNS AND GUNICORN/RENDER
+initialize_database()
+
 
 # REGISTER BLUEPRINTS
 app.register_blueprint(auth_bp)
